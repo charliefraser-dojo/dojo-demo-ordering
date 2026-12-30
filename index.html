@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dojo — Demo Terminal Ordering Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <!-- Top Brand Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a href="#" class="dojo-logo" id="brandHomeLink" aria-label="Dojo Demo Terminal Portal">
+          <span class="dojo-wordmark">dojo<span class="dojo-dot">.</span></span>
+          <span class="brand-divider"></span>
+          <span class="portal-subtitle">Demo Hardware Portal</span>
+        </a>
+      </div>
+
+      <nav class="main-nav" aria-label="Portal sections">
+        <button type="button" class="nav-tab active" data-view="order" id="tabOrderBtn">
+          <span>Order Demo</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="history" id="tabHistoryBtn">
+          <span>Order Log</span>
+          <span class="nav-count" id="orderCountBadge">0</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <a
+          href="https://docs.google.com/spreadsheets/d/1wRVjDAn3ZZSZzAEQX6TMC3m_Z07OIW0fVVUsz8xFWjo/edit"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-ghost-light"
+          id="openSheetLink"
+          title="Open Dojo Demo Terminal Orders Google Sheet"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+          <span>Google Sheet</span>
+        </a>
+        <button type="button" class="btn-ghost-light" id="openSetupModalBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Connect &amp; Auth</span>
+        </button>
+        <div class="auth-status-pill locked" id="headerAuthPill">
+          <span class="status-dot"></span>
+          <span id="headerAuthText">Not signed in</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="hero-strip">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="eyebrow-pill">INTERNAL COLLEAGUE &amp; PC PORTAL</div>
+        <h1>Order a Dojo Demo Card Machine</h1>
+        <p>Select your terminal hardware, confirm currency &amp; structured B2C delivery details, and export straight to <strong>Prolog Demo Ordering (UK &amp; ROI)</strong> or <strong>Hive International Ordering (Italy &amp; Spain)</strong>. Restricted to verified <code>@dojo.tech</code> and <code>@paymentsense.com</code> Google accounts.</p>
+      </div>
+      <div class="domain-trust-box">
+        <div class="trust-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00E5A3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          <span>Permitted Google Domains</span>
+        </div>
+        <div class="domain-chips">
+          <span class="domain-chip">@dojo.tech</span>
+          <span class="domain-chip">@paymentsense.com</span>
+        </div>
+        <div class="sync-indicator" id="syncModeIndicator">Checking Google Sheet link…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN ORDERING VIEW -->
+  <main class="portal-container" id="orderView">
+    <!-- Confirmation Receipt Card (hidden until submission) -->
+    <section class="confirmation-card hidden" id="confirmationSection" aria-live="polite"></section>
+
+    <div class="order-layout" id="orderFormLayout">
+      <div class="form-column">
+        <div class="steps-collapse-toolbar">
+          <span class="toolbar-label">Sections 1–4</span>
+          <div class="toolbar-actions">
+            <button type="button" class="btn-link-subtle" id="expandAllStepsBtn">Expand all</button>
+            <span class="toolbar-dot">·</span>
+            <button type="button" class="btn-link-subtle" id="collapseAllStepsBtn">Collapse all</button>
+          </div>
+        </div>
+
+        <!-- STEP 1: GOOGLE SIGN-IN VERIFICATION GATE -->
+        <section class="panel-card auth-gate-card collapsed" id="authGateCard" data-step-card="1">
+          <div class="step-header collapsible-header" role="button" tabindex="0" aria-expanded="false" aria-controls="step1Body" data-toggle-step="1">
+            <span class="step-num" id="step1Badge">1</span>
+            <div class="step-title-wrap">
+              <h2>Verify Your Dojo / Paymentsense Google Account</h2>
+              <p class="step-desc">Google Sign-In proves account ownership before an order can be submitted.</p>
+            </div>
+            <div class="step-header-right">
+              <span class="step-summary-pill" id="step1SummaryPill">Sign in required</span>
+              <span class="step-chevron" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </span>
+            </div>
+          </div>
+
+          <div class="step-body" id="step1Body">
+            <!-- Signed-Out State -->
+            <div id="authSignedOutBox" class="auth-box-body">
+              <div class="auth-methods-row">
+                <div id="gisButtonWrapper" class="gis-mount-area hidden">
+                  <div id="googleSignInBtnMount"></div>
+                </div>
+
+                <button type="button" class="btn-google-workspace" id="workspaceSignInBtn">
+                  <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                  <span id="workspaceSignInBtnLabel">Sign in with Google Workspace</span>
+                </button>
+              </div>
+
+              <div id="authSetupHint" class="auth-setup-hint hidden">
+                <div class="hint-row">
+                  <span><strong>First-time setup:</strong> Connect your Google Sheet Apps Script URL (60 seconds, zero GCP setup) or a Google OAuth Client ID in <button type="button" class="inline-link-btn" id="inlineOpenSetupBtn">Connect &amp; Auth</button> to enforce live Google Sign-In.</span>
+                </div>
+              </div>
+
+              <!-- Localhost Admin Test Simulator (Only shown on localhost when enabled) -->
+              <div id="localhostTestBar" class="localhost-test-bar hidden">
+                <div class="test-bar-header">
+                  <span class="test-tag">LOCAL PREVIEW SANDBOX</span>
+                  <span>Test Google Sign-In acceptance &amp; domain blocking right now:</span>
+                </div>
+                <div class="test-btn-group">
+                  <button type="button" class="test-chip-btn valid" data-test-email="charlie.fraser@paymentsense.com" data-test-name="Charlie Fraser">
+                    ✓ Sign in as charlie.fraser@paymentsense.com
+                  </button>
+                  <button type="button" class="test-chip-btn valid" data-test-email="nicola.tempesta@dojo.tech" data-test-name="Nicola Tempesta">
+                    ✓ Sign in as nicola.tempesta@dojo.tech
+                  </button>
+                  <button type="button" class="test-chip-btn invalid" data-test-email="paul.hobby@dojo.com" data-test-name="Paul Hobby">
+                    ✕ Test blocked @dojo.com
+                  </button>
+                  <button type="button" class="test-chip-btn invalid" data-test-name="Personal Gmail" data-test-email="demo.user@gmail.com">
+                    ✕ Test blocked @gmail.com
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Domain Error Alert -->
+            <div id="authErrorBanner" class="auth-error-banner hidden" role="alert"></div>
+
+            <!-- Signed-In Verified State -->
+            <div id="authVerifiedBox" class="auth-verified-box hidden">
+              <div class="verified-user-info">
+                <div class="user-avatar" id="verifiedAvatar">CF</div>
+                <div>
+                  <div class="verified-label-row">
+                    <strong id="verifiedNameDisplay">Charlie Fraser</strong>
+                    <span class="verified-badge" id="verifiedMethodBadge">✓ Google Verified</span>
+                  </div>
+                  <div class="verified-email-text" id="verifiedEmailDisplay">charlie.fraser@paymentsense.com</div>
+                </div>
+              </div>
+              <button type="button" class="btn-secondary-sm" id="signOutBtn">Switch Account</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ORDER FORM -->
+        <form id="demoOrderForm" novalidate>
+          <div id="orderFormFieldset" class="form-fieldset is-locked">
+            <div class="locked-overlay-banner" id="lockedFormBanner">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>Sign in above with your <strong>@dojo.tech</strong> or <strong>@paymentsense.com</strong> Google account to unlock ordering.</span>
+            </div>
+
+            <!-- STEP 2: TERMINAL MODEL SELECTION -->
+            <section class="panel-card collapsed" data-step-card="2">
+              <div class="step-header collapsible-header" role="button" tabindex="0" aria-expanded="false" aria-controls="step2Body" data-toggle-step="2">
+                <span class="step-num">2</span>
+                <div class="step-title-wrap">
+                  <h2>Which Model is Needed? <span class="req">*</span></h2>
+                  <p class="step-desc">Select one of the 6 Dojo demo terminals below. Official Hive / Prolog SKU is assigned automatically.</p>
+                </div>
+                <div class="step-header-right">
+                  <span class="step-summary-pill" id="step2SummaryPill">Dojo Go</span>
+                  <span class="step-chevron" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                  </span>
+                </div>
+              </div>
+
+              <div class="step-body" id="step2Body">
+                <fieldset class="step-lockable-fieldset" disabled>
+                  <div class="models-grid" id="modelsGrid" role="radiogroup" aria-label="Dojo terminal model">
+                    <!-- Populated by app.js -->
+                  </div>
+                </fieldset>
+              </div>
+            </section>
+
+            <!-- STEP 3: QUANTITY, CURRENCY & REASON -->
+            <section class="panel-card collapsed" data-step-card="3">
+              <div class="step-header collapsible-header" role="button" tabindex="0" aria-expanded="false" aria-controls="step3Body" data-toggle-step="3">
+                <span class="step-num">3</span>
+                <div class="step-title-wrap">
+                  <h2>Quantity, Currency &amp; Approval</h2>
+                  <p class="step-desc">Specify how many demo units you require, operating currency, and approval details.</p>
+                </div>
+                <div class="step-header-right">
+                  <span class="step-summary-pill" id="step3SummaryPill">1 × £ (GBP)</span>
+                  <span class="step-chevron" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                  </span>
+                </div>
+              </div>
+
+              <div class="step-body" id="step3Body">
+                <fieldset class="step-lockable-fieldset" disabled>
+                  <div class="two-col-grid">
+                    <div class="field-group">
+                      <label for="quantityInput">How Many Demo CMs are needed <span class="req">*</span></label>
+                      <div class="qty-stepper">
+                        <button type="button" class="qty-btn" id="qtyMinusBtn" aria-label="Decrease quantity">−</button>
+                        <input type="number" id="quantityInput" name="quantity" min="1" max="100" value="1" required />
+                        <button type="button" class="qty-btn" id="qtyPlusBtn" aria-label="Increase quantity">+</button>
+                      </div>
+                      <span class="field-hint">Enter numeric quantity (1–100 units).</span>
+                    </div>
+
+                    <div class="field-group">
+                      <label>Currency Required <span class="req">*</span></label>
+                      <div class="currency-toggle" role="radiogroup" aria-label="Currency Required">
+                        <label class="currency-option active" id="currencyGbpCard" data-currency="£ (UK - Sterling)">
+                          <input type="radio" name="currency" value="£ (UK - Sterling)" checked />
+                          <span class="currency-symbol">£</span>
+                          <span>
+                            <strong>UK — Sterling</strong>
+                            <small>GBP (£)</small>
+                          </span>
+                        </label>
+                        <label class="currency-option" id="currencyEurCard" data-currency="€ (EU - Euro)">
+                          <input type="radio" name="currency" value="€ (EU - Euro)" />
+                          <span class="currency-symbol">€</span>
+                          <span>
+                            <strong>EU — Euro</strong>
+                            <small>EUR (€)</small>
+                          </span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="field-group">
+                    <label for="reasonInput">Reason for Demo Terminal <span class="req">*</span></label>
+                    <div class="quick-chips" id="reasonChips">
+                      <button type="button" class="quick-chip" data-reason="New starter induction">New starter induction</button>
+                      <button type="button" class="quick-chip" data-reason="Associate demo kit">Associate demo kit</button>
+                      <button type="button" class="quick-chip" data-reason="Customer / POS demonstration">Customer / POS demo</button>
+                      <button type="button" class="quick-chip" data-reason="Replacement for faulty demo unit">Faulty demo replacement</button>
+                      <button type="button" class="quick-chip" data-reason="Office / Agency stock">Office / Agency stock</button>
+                    </div>
+                    <input
+                      type="text"
+                      id="reasonInput"
+                      name="reason"
+                      placeholder="e.g. Demonstrating to prospective hospitality merchants / New associate starter"
+                      required
+                    />
+                  </div>
+
+                  <div class="field-group">
+                    <label for="rcmInput">RCM Name for approval <span class="optional-tag">(If applicable)</span></label>
+                    <input
+                      type="text"
+                      id="rcmInput"
+                      name="rcmName"
+                      placeholder="e.g. Matt Light, Craig Calvert, Fabio Sacco, Rick Sarsfield"
+                    />
+                    <span class="field-hint" id="rcmHintText">Include your Regional Commercial Manager's name if ordering as a PC, for an associate, or requesting Dojo Max.</span>
+                  </div>
+                </fieldset>
+              </div>
+            </section>
+
+            <!-- STEP 4: DELIVERY & RECIPIENT CONTACT -->
+            <section class="panel-card collapsed" data-step-card="4">
+              <div class="step-header collapsible-header" role="button" tabindex="0" aria-expanded="false" aria-controls="step4Body" data-toggle-step="4">
+                <span class="step-num">4</span>
+                <div class="step-title-wrap">
+                  <h2>Delivery Address &amp; Recipient Contact</h2>
+                  <p class="step-desc">Structured B2C fields map 1-to-1 to <strong>Prolog Demo Ordering</strong> (<code>GB</code> / <code>IE</code>) and <strong>Hive International Ordering</strong> (<code>IT</code> / <code>ES</code>).</p>
+                </div>
+                <div class="step-header-right">
+                  <span class="step-summary-pill" id="step4SummaryPill">GB · Custom</span>
+                  <span class="step-chevron" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                  </span>
+                </div>
+              </div>
+
+              <div class="step-body" id="step4Body">
+                <fieldset class="step-lockable-fieldset" disabled>
+                  <div class="equal-two-col-grid">
+                    <div class="field-group">
+                      <label for="countryCodeSelect">Destination Country <span class="req">*</span></label>
+                      <select id="countryCodeSelect" name="countryCode" required>
+                        <option value="GB">🇬🇧 United Kingdom (GB — Prolog B2C Template)</option>
+                        <option value="IE">🇮🇪 Ireland / ROI (IE — Prolog B2C Template)</option>
+                        <option value="IT">🇮🇹 Italy (IT — Hive B2C Template)</option>
+                        <option value="ES">🇪🇸 Spain (ES — Hive B2C Template)</option>
+                      </select>
+                    </div>
+
+                    <div class="field-group">
+                      <label for="preferredDeliverySelect">What is the preferred address for delivery? <span class="req">*</span></label>
+                      <select id="preferredDeliverySelect" name="preferredDelivery" required>
+                        <option value="Other enter below">Other — Enter custom delivery address below</option>
+                        <option value="London Office - UK">London Office - UK</option>
+                        <option value="Bristol Office - UK">Bristol Office - UK</option>
+                        <option value="Hull Office - UK">Hull Office - UK</option>
+                        <option value="Belfast Office - UK">Belfast Office - UK</option>
+                        <option value="Dublin Office - ROI">Dublin Office - ROI</option>
+                        <option value="Milan Office - Italy">Milan Office - Italy</option>
+                        <option value="Madrid Office - Spain">Madrid Office - Spain</option>
+                        <option value="Barcelona Office - Spain">Barcelona Office - Spain</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- Unified Structured B2C Template Address Block (Prolog UK/ROI & Hive IT/ES) -->
+                  <div class="intl-hive-box" id="b2cAddressBlock">
+                    <div class="intl-hive-header">
+                      <span class="intl-badge" id="templateBadgeLabel">PROLOG B2C TEMPLATE · UNITED KINGDOM (GB)</span>
+                      <span id="templateSubText">Structured fields export directly into the <strong>Prolog Demo Ordering</strong> CSV / Sheet tab (<code>SKU ID - 1</code>).</span>
+                    </div>
+
+                    <div class="street-house-grid">
+                      <div class="field-group">
+                        <label for="b2cStreetInput">Street <span class="req">*</span> <span class="optional-tag">(Street name without house number)</span></label>
+                        <input type="text" id="b2cStreetInput" placeholder="e.g. Victoria Street / Canalside Walk" required />
+                      </div>
+
+                      <div class="field-group">
+                        <label for="b2cHouseNumberInput">House number <span class="req">*</span></label>
+                        <input type="text" id="b2cHouseNumberInput" placeholder="e.g. 111, Unit 14, 2A" required />
+                      </div>
+                    </div>
+
+                    <div class="equal-two-col-grid">
+                      <div class="field-group">
+                        <label for="b2cStreet2Input">Street 2 <span class="optional-tag">(optional — Building, Floor, Industrial Est.)</span></label>
+                        <input type="text" id="b2cStreet2Input" placeholder="e.g. Brunel Building / Floor 6 / Flat 2" />
+                      </div>
+
+                      <div class="field-group">
+                        <label for="b2cCompanyInput">Company <span class="optional-tag">(optional)</span></label>
+                        <input type="text" id="b2cCompanyInput" placeholder="e.g. Dojo or Merchant / Associate business" />
+                      </div>
+                    </div>
+
+                    <div class="postal-city-country-grid">
+                      <div class="field-group">
+                        <label for="b2cPostalCodeInput">Postal code <span class="req">*</span></label>
+                        <input type="text" id="b2cPostalCodeInput" maxlength="12" placeholder="e.g. W2 1DG" required />
+                        <span class="field-hint" id="postalCodeHintText">UK Postcode (e.g. W2 1DG, BS1 6AX).</span>
+                      </div>
+
+                      <div class="field-group">
+                        <label for="b2cCityInput">City <span class="req">*</span></label>
+                        <input type="text" id="b2cCityInput" placeholder="e.g. London / Bristol / Dublin 2" required />
+                      </div>
+
+                      <div class="field-group">
+                        <label for="b2cCountryCodeReadonly">Country code</label>
+                        <input type="text" id="b2cCountryCodeReadonly" class="mono readonly-pill-input" value="GB" readonly />
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Recipient Name & Contact (Split First / Last Name for Hive Compatibility) -->
+                  <div class="recipient-divider-title">Recipient Contact Details</div>
+                  <div class="equal-two-col-grid">
+                    <div class="field-group">
+                      <label for="firstNameInput">First name <span class="req">*</span></label>
+                      <input type="text" id="firstNameInput" name="firstName" placeholder="Recipient first name" required />
+                    </div>
+
+                    <div class="field-group">
+                      <label for="lastNameInput">Last name <span class="req">*</span></label>
+                      <input type="text" id="lastNameInput" name="lastName" placeholder="Recipient surname" required />
+                    </div>
+                  </div>
+
+                  <div class="equal-two-col-grid">
+                    <div class="field-group">
+                      <label for="preferredEmailInput">Customer / Preferred Email address <span class="req">*</span></label>
+                      <input type="email" id="preferredEmailInput" name="preferredEmail" placeholder="name@dojo.tech" required />
+                      <span class="field-hint warning-hint hidden" id="emailTypoWarning"></span>
+                    </div>
+
+                    <div class="field-group">
+                      <label for="mobileNumberInput">Phone / Preferred mobile number <span class="req">*</span></label>
+                      <input type="tel" id="mobileNumberInput" name="mobileNumber" placeholder="+44 7700 900000 / +39 348..." required />
+                      <span class="field-hint">Used for courier tracking SMS &amp; Hive order notifications.</span>
+                    </div>
+                  </div>
+
+                  <div id="formValidationAlert" class="form-error-alert hidden" role="alert"></div>
+
+                  <div class="mobile-submit-bar">
+                    <button type="submit" class="btn-submit-order" id="mainSubmitBtn">
+                      <span>Submit Demo Terminal Order</span>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    </button>
+                  </div>
+                </fieldset>
+              </div>
+            </section>
+          </div>
+        </form>
+      </div>
+
+      <!-- STICKY LIVE ORDER SUMMARY SIDEBAR -->
+      <aside class="summary-column" aria-label="Live order summary">
+        <div class="summary-card">
+          <div class="summary-card-top">
+            <span class="summary-kicker">LIVE ORDER SUMMARY</span>
+            <span class="sku-pill-dark" id="summarySkuBadge">DOJO-A920-L920BM</span>
+          </div>
+
+          <div class="summary-preview-stage" id="summaryDeviceIllustration"></div>
+
+          <div class="summary-device-titles">
+            <h3 id="summaryModelName">Dojo Go</h3>
+            <p id="summaryHardwareSub">Dojo Go / A920</p>
+          </div>
+
+          <dl class="summary-specs">
+            <div class="spec-row">
+              <dt>Hive / Warehouse SKU</dt>
+              <dd class="mono" id="summarySkuSpec">DOJO-A920-L920BM</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Quantity</dt>
+              <dd id="summaryQtySpec">1 terminal</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Currency</dt>
+              <dd id="summaryCurrencySpec">£ (UK - Sterling)</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Destination</dt>
+              <dd id="summaryDeliverySpec">GB · Custom Address</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Template Mode</dt>
+              <dd id="summaryTemplateModeSpec" class="verified-spec-text mono">Prolog B2C (GB)</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Verified Account</dt>
+              <dd id="summaryAccountSpec" class="unverified-text">Sign in required</dd>
+            </div>
+          </dl>
+
+          <button type="button" class="btn-submit-order sidebar-cta" id="sidebarSubmitBtn" disabled>
+            <span>Submit Demo Order</span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+
+          <div class="summary-footnote">
+            UK &amp; ROI orders populate <strong>Prolog Ordering (UK-ROI)</strong>; IT &amp; ES orders populate <strong>International Ordering (IT-ES)</strong>.
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- MAIN PAGE PAST ORDERS & PARTNER VOLUME TRACKER -->
+    <section class="panel-card tracker-dashboard-card" id="mainTrackerSection" aria-label="Past orders and partner volume tracker">
+      <div class="tracker-top-bar">
+        <div>
+          <div class="tracker-title-row">
+            <h2>Past Demo Orders &amp; Partner Volume Tracker</h2>
+            <span class="tracker-source-pill" id="trackerSourceBadge">Live Portal Data</span>
+          </div>
+          <p class="step-desc">Orders placed by fulfilment partner (<strong>Prolog</strong> UK/ROI vs <strong>Hive</strong> IT/ES), terminal model breakdown, and unit volume.</p>
+        </div>
+        <div class="tracker-metric-switch" role="tablist" aria-label="Chart metric toggle">
+          <button type="button" class="metric-pill active" data-metric="units" id="metricUnitsBtn">Terminal Volume (Units)</button>
+          <button type="button" class="metric-pill" data-metric="orders" id="metricOrdersBtn">Order Count</button>
+        </div>
+      </div>
+
+      <!-- 4 KPI Summary Cards -->
+      <div class="tracker-kpi-grid">
+        <div class="tracker-kpi-card">
+          <span class="kpi-label">Total Demo Orders</span>
+          <strong class="kpi-value" id="kpiTotalOrders">0</strong>
+          <span class="kpi-sub" id="kpiTotalUnitsSub">0 total terminals ordered</span>
+        </div>
+
+        <div class="tracker-kpi-card prolog">
+          <span class="kpi-label"><span class="legend-dot prolog"></span> Prolog (UK &amp; ROI)</span>
+          <strong class="kpi-value" id="kpiPrologMain">0</strong>
+          <span class="kpi-sub" id="kpiPrologSub">0 orders · 0% of volume</span>
+        </div>
+
+        <div class="tracker-kpi-card hive">
+          <span class="kpi-label"><span class="legend-dot hive"></span> Hive (Italy &amp; Spain)</span>
+          <strong class="kpi-value" id="kpiHiveMain">0</strong>
+          <span class="kpi-sub" id="kpiHiveSub">0 orders · 0% of volume</span>
+        </div>
+
+        <div class="tracker-kpi-card">
+          <span class="kpi-label">Top Requested Model</span>
+          <strong class="kpi-value kpi-model-name" id="kpiTopModel">—</strong>
+          <span class="kpi-sub" id="kpiTopModelSub">No orders placed yet</span>
+        </div>
+      </div>
+
+      <!-- Side-by-Side Partner & Model Charts -->
+      <div class="tracker-charts-grid">
+        <!-- Chart 1: Partner Split (Prolog vs Hive) -->
+        <div class="chart-panel">
+          <div class="chart-panel-header">
+            <h3>Orders by Fulfilment Partner</h3>
+            <div class="chart-legend">
+              <span><i class="legend-dot prolog"></i> Prolog (GB/IE)</span>
+              <span><i class="legend-dot hive"></i> Hive (IT/ES)</span>
+            </div>
+          </div>
+          <div class="partner-chart-body" id="partnerChartContainer">
+            <!-- Rendered dynamically by app.js -->
+          </div>
+        </div>
+
+        <!-- Chart 2: Models & Unit Volume Breakdown -->
+        <div class="chart-panel">
+          <div class="chart-panel-header">
+            <h3>Terminal Models &amp; Volume</h3>
+            <span class="chart-caption" id="modelChartCaption">Sorted by unit volume</span>
+          </div>
+          <div class="models-chart-body" id="modelsChartContainer">
+            <!-- Rendered dynamically by app.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ORDER LOG / QUEUE VIEW -->
+  <section class="portal-container hidden" id="historyView">
+    <div class="panel-card">
+      <div class="history-header">
+        <div>
+          <h2>Submitted Demo Orders</h2>
+          <p class="step-desc">Download UK &amp; ROI orders in the <strong>Prolog Demo Ordering</strong> template or IT &amp; ES orders in the <strong>Hive International Ordering</strong> template.</p>
+        </div>
+        <div class="history-actions">
+          <input type="search" id="historySearchInput" class="search-input" placeholder="Search order ID, name, SKU, city…" />
+          <button type="button" class="btn-intl-export" id="exportPrologTemplateBtn" title="Download UK &amp; ROI orders in the Prolog Demo Ordering B2C template">
+            🇬🇧🇮🇪 Prolog UK/ROI (<span id="prologOrderCountBadge">0</span>)
+          </button>
+          <button type="button" class="btn-intl-export" id="exportIntlTemplateBtn" title="Download IT &amp; ES orders in the Hive International Ordering B2C template">
+            🇮🇹🇪🇸 Hive IT/ES (<span id="intlOrderCountBadge">0</span>)
+          </button>
+          <button type="button" class="btn-secondary-sm" id="syncPendingBtn" title="Push any unsynced local orders to Google Sheets">
+            ↻ Sync Pending
+          </button>
+          <button type="button" class="btn-secondary-sm" id="exportCsvBtn">
+            ↓ Master Log
+          </button>
+        </div>
+      </div>
+
+      <div class="sku-reference-strip" id="skuReferenceStrip"></div>
+
+      <div class="table-wrap">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>Order ID / Ref</th>
+              <th>Timestamp</th>
+              <th>Verified Email</th>
+              <th>Model &amp; SKU</th>
+              <th>Qty</th>
+              <th>Country</th>
+              <th>Delivery Address</th>
+              <th>Recipient</th>
+              <th>Sheet Sync</th>
+              <th>Export</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONNECT GOOGLE SHEET & AUTH MODAL -->
+  <div class="modal-backdrop hidden" id="setupModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="setupModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow-pill dark">PORTAL CONFIGURATION</span>
+          <h2 id="setupModalTitle">Connect Google Sheet &amp; Google Sign-In</h2>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeSetupModalBtn" aria-label="Close modal">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="setup-callout">
+          <strong>Your Google Sheet includes live <code>Prolog Ordering (UK-ROI)</code> &amp; <code>International Ordering (IT-ES)</code> tabs:</strong><br />
+          <a href="https://docs.google.com/spreadsheets/d/1wRVjDAn3ZZSZzAEQX6TMC3m_Z07OIW0fVVUsz8xFWjo/edit#gid=894073171" target="_blank" rel="noopener noreferrer">
+            Open Dojo Demo Terminal Orders (Prolog &amp; Hive Download Tabs) ↗
+          </a>
+        </div>
+
+        <div class="setup-steps-box">
+          <h3>Recommended 60-Second Setup (Enables Live Google Sign-In + Sheet Sync)</h3>
+          <ol>
+            <li>Open the <strong>Dojo Demo Terminal Orders</strong> Google Sheet above and click <strong>Extensions → Apps Script</strong>.</li>
+            <li>Click <strong>Copy GoogleSheetBackend.gs Code</strong> below, paste it into <code>Code.gs</code>, and press <strong>Ctrl+S</strong>.</li>
+            <li>Click <strong>Deploy → New deployment → Web app</strong> (and click <strong>Authorize access</strong> so the script can write to Sheets &amp; send automated Prolog / Logistics CSV emails):
+              <ul>
+                <li><strong>Execute as:</strong> <code>Me</code></li>
+                <li><strong>Who has access:</strong> <code>Anyone within PaymentSense Ltd</code> (covers both <code>@paymentsense.com</code> and <code>@dojo.tech</code> Google accounts)</li>
+              </ul>
+            </li>
+            <li>Copy the resulting <strong>Web App URL</strong> and paste it below (also saves to <code>data/config.json</code> for GitHub Pages!).</li>
+          </ol>
+          <button type="button" class="btn-copy-script" id="copyAppsScriptBtn">
+            📋 Copy GoogleSheetBackend.gs Code
+          </button>
+        </div>
+
+        <div class="field-group">
+          <label for="configWebAppUrlInput">Apps Script Web App URL <span class="optional-tag">(Enables Google Workspace Sign-In &amp; Live Sheet Sync)</span></label>
+          <input
+            type="url"
+            id="configWebAppUrlInput"
+            placeholder="https://script.google.com/a/macros/paymentsense.com/s/.../exec"
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="configClientIdInput">Google OAuth 2.0 Client ID <span class="optional-tag">(Optional — enables native Google One-Tap / GIS button)</span></label>
+          <input
+            type="text"
+            id="configClientIdInput"
+            placeholder="1234567890-abcdefg.apps.googleusercontent.com"
+          />
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="configAllowTestToggle" checked />
+          <span>Show Localhost Preview Test Sign-In buttons (disable when locking strictly to live Google OAuth)</span>
+        </label>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary-sm" id="cancelSetupModalBtn">Cancel</button>
+        <button type="button" class="btn-primary-action" id="saveSetupConfigBtn">Save Configuration</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

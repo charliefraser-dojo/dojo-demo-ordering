@@ -1,0 +1,5 @@
+# Never commit local employee order records or OS temp files to GitHub
+data/orders.json
+Thumbs.db
+.DS_Store
+*.log

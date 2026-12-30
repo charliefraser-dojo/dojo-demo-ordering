@@ -1,0 +1,11 @@
+{
+  "spreadsheetId": "1wRVjDAn3ZZSZzAEQX6TMC3m_Z07OIW0fVVUsz8xFWjo",
+  "spreadsheetUrl": "https://docs.google.com/spreadsheets/d/1wRVjDAn3ZZSZzAEQX6TMC3m_Z07OIW0fVVUsz8xFWjo/edit",
+  "appsScriptWebAppUrl": "https://script.google.com/a/macros/paymentsense.com/s/AKfycbw9OTvK3JZfsuaaVVElsWjKESZwziQdHu9roWuBRtn4tGI_NbrFPi8JYfsnE7OQSxR0/exec",
+  "googleOAuthClientId": "",
+  "allowedDomains": [
+    "dojo.tech",
+    "paymentsense.com"
+  ],
+  "allowLocalhostTestSignIn": true
+}
