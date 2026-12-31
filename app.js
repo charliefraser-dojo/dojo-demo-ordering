@@ -1924,6 +1924,8 @@
       const prodMatch = PRODUCTS.find((p) => p.name === model);
       const sku = String(raw.sku || (prodMatch ? prodMatch.sku : '')).trim();
       const quantity = Math.max(1, parseInt(raw.quantity, 10) || 1);
+      const countryCode = String(raw.countryCode || 'GB').trim().toUpperCase();
+      const partner = isHiveIntlCountry(countryCode) ? 'HIVE' : 'Prolog';
 
       return {
         orderRef,
@@ -1933,6 +1935,8 @@
         model,
         sku,
         quantity,
+        countryCode,
+        partner,
         verifiedEmail: verifiedEmail || '—'
       };
     };
@@ -1980,7 +1984,7 @@
 
     const filtered = allOrders.filter((o) => {
       if (!searchVal) return true;
-      return [o.timestamp, o.model, o.sku, o.verifiedEmail, o.orderRef]
+      return [o.timestamp, o.model, o.sku, o.partner, o.countryCode, o.verifiedEmail, o.orderRef]
         .some((v) => String(v || '').toLowerCase().includes(searchVal));
     });
 
@@ -2002,25 +2006,34 @@
     }
 
     if (!visible.length) {
-      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:28px;color:#526863">${
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:28px;color:#526863">${
         searchVal ? 'No orders match your search filter.' : 'No demo orders placed yet.'
       }</td></tr>`;
       return;
     }
 
-    tbody.innerHTML = visible.map((o) => `
-      <tr>
-        <td class="mono" style="white-space:nowrap">${escapeHtml(o.timestamp)}</td>
-        <td>
-          <div class="tracker-product-cell">
-            <strong>${escapeHtml(o.model)}</strong>
-            ${o.sku ? `<span class="sku-badge">${escapeHtml(o.sku)}</span>` : ''}
-          </div>
-        </td>
-        <td><strong>${escapeHtml(o.quantity)}</strong></td>
-        <td class="mono">${escapeHtml(o.verifiedEmail)}</td>
-      </tr>
-    `).join('');
+    tbody.innerHTML = visible.map((o) => {
+      const isHive = o.partner === 'HIVE';
+      return `
+        <tr>
+          <td class="mono" style="white-space:nowrap">${escapeHtml(o.timestamp)}</td>
+          <td>
+            <div class="tracker-product-cell">
+              <strong>${escapeHtml(o.model)}</strong>
+              ${o.sku ? `<span class="sku-badge">${escapeHtml(o.sku)}</span>` : ''}
+            </div>
+          </td>
+          <td><strong>${escapeHtml(o.quantity)}</strong></td>
+          <td>
+            <span class="partner-badge ${isHive ? 'hive' : 'prolog'}">
+              <i class="legend-dot ${isHive ? 'hive' : 'prolog'}"></i>
+              ${escapeHtml(o.partner)}
+            </span>
+          </td>
+          <td class="mono">${escapeHtml(o.verifiedEmail)}</td>
+        </tr>
+      `;
+    }).join('');
   }
 
   function renderTrackerDashboard() {

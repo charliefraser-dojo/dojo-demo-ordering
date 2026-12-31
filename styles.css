@@ -1848,6 +1848,29 @@ textarea:focus {
   flex-wrap: wrap;
 }
 
+.partner-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.partner-badge.prolog {
+  background: var(--dojo-mint-soft);
+  color: var(--dojo-forest);
+  border: 1px solid rgba(0, 46, 39, 0.16);
+}
+
+.partner-badge.hive {
+  background: #E0F2FE;
+  color: #0369A1;
+  border: 1px solid #BAE6FD;
+}
+
 .tracker-top-bar {
   display: flex;
   justify-content: space-between;
