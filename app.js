@@ -386,8 +386,112 @@
     updateLiveSummary();
     renderOrdersTable();
     renderTrackerDashboard();
+    processUrlHashCallbacks();
     initGoogleIdentityServices();
     fetchLiveSheetStats();
+  }
+
+  function decodeWebSafeBase64Json(b64Str) {
+    let std = String(b64Str || '').trim().replace(/-/g, '+').replace(/_/g, '/');
+    while (std.length % 4 !== 0) std += '=';
+    const bin = atob(std);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      bytes[i] = bin.charCodeAt(i);
+    }
+    const jsonText = new TextDecoder('utf-8').decode(bytes);
+    return JSON.parse(jsonText);
+  }
+
+  function processUrlHashCallbacks() {
+    const hash = window.location.hash || '';
+    if (!hash) return;
+
+    if (hash.startsWith('#dojo_auth=')) {
+      const encoded = decodeURIComponent(hash.slice('#dojo_auth='.length));
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      try {
+        const data = decodeWebSafeBase64Json(encoded);
+        if (!data.ok || !isEmailDomainAllowed(data.email)) {
+          setStepCollapsed(1, false);
+          rejectSignIn(data.email, data.error);
+          return;
+        }
+        if (data.stats && data.stats.ok) {
+          state.sheetStats = data.stats;
+          localStorage.setItem('dojo_demo_portal_sheet_stats', JSON.stringify(data.stats));
+        }
+        completeSignIn({
+          email: data.email.trim().toLowerCase(),
+          name: formatNameFromEmail(data.email),
+          picture: '',
+          method: 'Google Workspace Verified',
+          workspaceToken: data.token,
+          expiresAt: data.expiresAt || (Date.now() + 12 * 3600 * 1000)
+        });
+        setStepCollapsed(1, true);
+        setStepCollapsed(2, false);
+        renderTrackerDashboard();
+      } catch (err) {
+        setStepCollapsed(1, false);
+        showAuthError('Could not read sign-in callback: ' + err.message);
+      }
+      return;
+    }
+
+    if (hash.startsWith('#dojo_order_done=')) {
+      const encoded = decodeURIComponent(hash.slice('#dojo_order_done='.length));
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      try {
+        const resData = decodeWebSafeBase64Json(encoded);
+        const pendingRaw = sessionStorage.getItem('dojo_pending_order_submit');
+        sessionStorage.removeItem('dojo_pending_order_submit');
+
+        if (!resData.ok) {
+          setStepCollapsed(4, false);
+          showFormValidationError(resData.error || 'Could not submit order to Google Sheet.');
+          return;
+        }
+
+        if (resData.stats && resData.stats.ok) {
+          state.sheetStats = resData.stats;
+          localStorage.setItem('dojo_demo_portal_sheet_stats', JSON.stringify(resData.stats));
+        }
+
+        let confirmedOrder = pendingRaw ? JSON.parse(pendingRaw) : {
+          orderRef: resData.orderRef,
+          timestamp: resData.timestamp,
+          verifiedEmail: resData.verifiedEmail,
+          model: resData.model,
+          sku: resData.sku,
+          countryCode: resData.countryCode,
+          quantity: 1,
+          currency: '£ (UK - Sterling)',
+          houseNumber: '',
+          street: '',
+          city: '',
+          postalCode: '',
+          firstName: '',
+          lastName: '',
+          mobileNumber: ''
+        };
+
+        confirmedOrder.orderRef = resData.orderRef || confirmedOrder.orderRef;
+        confirmedOrder.syncedToSheet = true;
+        confirmedOrder.automation = resData.automation || null;
+        if (resData.automation && (resData.automation.hiveUploaded || (resData.automation.emailSent && !isHiveIntlCountry(confirmedOrder.countryCode)))) {
+          confirmedOrder.status = 'Ordered';
+        }
+
+        state.orders.unshift(confirmedOrder);
+        persistOrdersLocally();
+        renderOrdersTable();
+        renderTrackerDashboard();
+        showConfirmationReceipt(confirmedOrder);
+      } catch (err) {
+        showToast('Order callback notice: ' + err.message, true);
+      }
+    }
   }
 
   async function fetchLiveSheetStats() {
@@ -587,13 +691,11 @@
       return;
     }
 
+    // Use top-level redirect with returnUrl instead of window.opener popup,
+    // because Google Apps Script HtmlService runs inside a sandboxed cross-origin iframe where window.opener is null!
+    const returnUrl = window.location.href.split('#')[0];
     const sep = webAppUrl.includes('?') ? '&' : '?';
-    const authUrl = webAppUrl + sep + 'mode=auth';
-    const w = 500;
-    const h = 580;
-    const left = Math.round(window.screenX + (window.outerWidth - w) / 2);
-    const top = Math.round(window.screenY + (window.outerHeight - h) / 2);
-    window.open(authUrl, 'dojo_workspace_auth', `width=${w},height=${h},left=${left},top=${top}`);
+    window.location.href = webAppUrl + sep + 'mode=auth&returnUrl=' + encodeURIComponent(returnUrl);
   }
 
   window.addEventListener('message', (event) => {
@@ -1108,6 +1210,9 @@
     if (webAppUrl) {
       try {
         const syncRes = await pushOrderToAppsScript(orderRecord);
+        if (syncRes && syncRes.redirecting) {
+          return; // Browser is navigating via top-level Google Workspace POST redirect
+        }
         if (syncRes && syncRes.ok) {
           orderRecord.syncedToSheet = true;
           orderRecord.automation = syncRes.automation || null;
@@ -1155,6 +1260,12 @@
       order: orderRecord
     };
 
+    // Domain-restricted Google Workspace Web App URLs (/a/macros/...) require top-level navigation for first-party cookies
+    if (webAppUrl.includes('/a/macros/')) {
+      submitOrderViaTopRedirect(webAppUrl, payload, orderRecord);
+      return { redirecting: true };
+    }
+
     try {
       const resp = await fetch(webAppUrl, {
         method: 'POST',
@@ -1171,64 +1282,30 @@
         return result;
       }
     } catch (_) {
-      // Domain-restricted Google Workspace URLs (/a/macros/...) redirect cross-origin fetch;
-      // fall back seamlessly to a 1-second authenticated form popup!
-      return submitOrderViaWorkspacePopup(webAppUrl, payload);
+      submitOrderViaTopRedirect(webAppUrl, payload, orderRecord);
+      return { redirecting: true };
     }
     return null;
   }
 
-  function submitOrderViaWorkspacePopup(webAppUrl, payload) {
-    return new Promise((resolve) => {
-      const popupName = 'dojo_order_post_' + Date.now();
-      const w = 440;
-      const h = 320;
-      const left = Math.round(window.screenX + (window.outerWidth - w) / 2);
-      const top = Math.round(window.screenY + (window.outerHeight - h) / 2);
-      const popup = window.open('about:blank', popupName, `width=${w},height=${h},left=${left},top=${top}`);
-      if (!popup) {
-        resolve(null);
-        return;
-      }
+  function submitOrderViaTopRedirect(webAppUrl, payload, orderRecord) {
+    sessionStorage.setItem('dojo_pending_order_submit', JSON.stringify(orderRecord));
+    const returnUrl = window.location.href.split('#')[0];
+    const sep = webAppUrl.includes('?') ? '&' : '?';
 
-      const sep = webAppUrl.includes('?') ? '&' : '?';
-      const form = document.createElement('form');
-      form.method = 'POST';
-      form.action = webAppUrl + sep + 'transport=popup';
-      form.target = popupName;
-      form.style.display = 'none';
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = webAppUrl + sep + 'transport=redirect&returnUrl=' + encodeURIComponent(returnUrl);
+    form.target = '_top';
+    form.style.display = 'none';
 
-      const input = document.createElement('input');
-      input.type = 'hidden';
-      input.name = 'payload';
-      input.value = JSON.stringify(payload);
-      form.appendChild(input);
-      document.body.appendChild(form);
-
-      let settled = false;
-      const onMessage = (ev) => {
-        if (!ev.data || ev.data.type !== 'DOJO_WORKSPACE_ORDER_RESULT') return;
-        settled = true;
-        window.removeEventListener('message', onMessage);
-        form.remove();
-        if (!ev.data.ok) {
-          showToast('Google Sheet notice: ' + ev.data.error, true);
-          resolve(null);
-        } else {
-          resolve(ev.data);
-        }
-      };
-      window.addEventListener('message', onMessage);
-      form.submit();
-
-      setTimeout(() => {
-        if (!settled) {
-          window.removeEventListener('message', onMessage);
-          form.remove();
-          resolve(null);
-        }
-      }, 20000);
-    });
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'payload';
+    input.value = JSON.stringify(payload);
+    form.appendChild(input);
+    document.body.appendChild(form);
+    form.submit();
   }
 
   function showFormValidationError(message) {
