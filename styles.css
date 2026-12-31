@@ -1355,7 +1355,7 @@ textarea:focus {
   display: flex;
   align-items: center;
   gap: 14px;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .receipt-check {
@@ -1372,6 +1372,35 @@ textarea:focus {
   flex-shrink: 0;
 }
 
+.despatch-notice-box {
+  background: var(--dojo-mint-soft);
+  border: 1.5px solid rgba(0, 46, 39, 0.2);
+  border-radius: 14px;
+  padding: 16px 20px;
+  margin: 0 0 20px;
+}
+
+.despatch-notice-box p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--dojo-text);
+}
+
+.despatch-notice-box .despatch-sla-line {
+  margin-top: 6px;
+  color: var(--dojo-forest);
+}
+
+.receipt-summary-heading {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--dojo-text-muted);
+  margin-bottom: 8px;
+}
+
 .receipt-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1380,7 +1409,7 @@ textarea:focus {
   border: 1px solid var(--dojo-border);
   border-radius: 14px;
   padding: 18px 20px;
-  margin: 18px 0 22px;
+  margin: 0 0 22px;
 }
 
 .receipt-item span {

@@ -182,48 +182,48 @@
 
   const COUNTRY_META = {
     GB: {
-      badge: 'PROLOG B2C TEMPLATE · UNITED KINGDOM (GB)',
-      subHtml: 'Structured fields export directly into the <strong>Prolog Demo Ordering</strong> CSV / Sheet tab (<code>SKU ID - 1</code>).',
+      badge: 'DELIVERY ADDRESS · UNITED KINGDOM (GB)',
+      subHtml: 'Estimated despatch: <strong>within 2 working days</strong>. Enter street name and house/unit number separately.',
       streetPh: 'e.g. Victoria Street / Canalside Walk',
       housePh: 'e.g. 111, Unit 14, 2A',
       street2Ph: 'e.g. Brunel Building / Floor 6 / Flat 2',
       postalPh: 'e.g. W2 1DG',
       postalHint: 'UK Postcode (e.g. W2 1DG, BS1 6AX, BT12 5GH).',
       cityPh: 'e.g. London / Bristol / Manchester',
-      modeLabel: 'Prolog B2C (GB)'
+      modeLabel: 'Within 2 working days'
     },
     IE: {
-      badge: 'PROLOG B2C TEMPLATE · IRELAND / ROI (IE)',
-      subHtml: 'Structured fields export directly into the <strong>Prolog Demo Ordering</strong> CSV / Sheet tab (<code>SKU ID - 1</code>).',
+      badge: 'DELIVERY ADDRESS · IRELAND / ROI (IE)',
+      subHtml: 'Estimated despatch: <strong>within 2 working days</strong>. Enter street name and house/building number separately.',
       streetPh: 'e.g. Pearse St / Clare Street',
       housePh: 'e.g. 9, Magennis Place',
       street2Ph: 'e.g. Making It Work / Floor 2',
       postalPh: 'e.g. D02 FK76',
       postalHint: 'Irish Eircode (e.g. D02 FK76, A65 F4E2).',
       cityPh: 'e.g. Dublin 2 / Cork / Galway',
-      modeLabel: 'Prolog B2C (IE)'
+      modeLabel: 'Within 2 working days'
     },
     IT: {
-      badge: 'HIVE B2C TEMPLATE · ITALY (IT)',
-      subHtml: 'Structured fields export directly into the <strong>International Ordering</strong> CSV / Sheet tab (<code>Hive SKU ID - 1</code>).',
+      badge: 'DELIVERY ADDRESS · ITALY (IT)',
+      subHtml: 'Estimated despatch: <strong>up to 3 working days</strong>. Enter street name and house number separately.',
       streetPh: 'e.g. Bastioni di Porta Nuova / Via Monte Sacro',
       housePh: 'e.g. 21, 6/C, snc',
       street2Ph: 'e.g. Spaces / Scala B, Int. 4',
       postalPh: 'e.g. 20121 or 00184',
       postalHint: '5-digit Italian CAP — leading zeros preserved.',
       cityPh: 'e.g. Milano / Roma / Napoli',
-      modeLabel: 'Hive B2C (IT)'
+      modeLabel: 'Up to 3 working days'
     },
     ES: {
-      badge: 'HIVE B2C TEMPLATE · SPAIN (ES)',
-      subHtml: 'Structured fields export directly into the <strong>International Ordering</strong> CSV / Sheet tab (<code>Hive SKU ID - 1</code>).',
+      badge: 'DELIVERY ADDRESS · SPAIN (ES)',
+      subHtml: 'Estimated despatch: <strong>up to 3 working days</strong>. Enter street name and house number separately.',
       streetPh: 'e.g. Calle de María de Molina / Carrer de Pere IV',
       housePh: 'e.g. 39, 64, s/n',
       street2Ph: 'e.g. 4ª Planta / Piso 2 Puerta B',
       postalPh: 'e.g. 28006 or 08005',
       postalHint: '5-digit Spanish Código Postal — leading zeros preserved.',
       cityPh: 'e.g. Madrid / Barcelona / Valencia',
-      modeLabel: 'Hive B2C (ES)'
+      modeLabel: 'Up to 3 working days'
     }
   };
 
@@ -253,6 +253,22 @@
   function isLocalEnvironment() {
     const h = window.location.hostname;
     return window.location.protocol === 'file:' || h === 'localhost' || h === '127.0.0.1';
+  }
+
+  function isAdminMode() {
+    try {
+      return new URLSearchParams(window.location.search).get('admin') === '1';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function syncAdminControlsVisibility() {
+    const showAdmin = isAdminMode();
+    ['adminMainNav', 'openSheetLink', 'openSetupModalBtn', 'syncModeIndicator'].forEach((id) => {
+      const node = el(id);
+      if (node) node.classList.toggle('hidden', !showAdmin);
+    });
   }
 
   function isEmailDomainAllowed(email) {
@@ -378,6 +394,7 @@
       }
     } catch (_) {}
 
+    syncAdminControlsVisibility();
     updateSyncIndicator();
     renderModelsGrid();
     renderSkuReferenceStrip();
@@ -462,7 +479,9 @@
           orderRef: resData.orderRef,
           timestamp: resData.timestamp,
           verifiedEmail: resData.verifiedEmail,
+          preferredEmail: resData.verifiedEmail || '',
           model: resData.model,
+          hardware: resData.model || '',
           sku: resData.sku,
           countryCode: resData.countryCode,
           quantity: 1,
@@ -818,8 +837,8 @@
       (state.config.googleOAuthClientId || '').trim()
     );
 
-    setupHint.classList.toggle('hidden', hasLiveProvider);
-    testBar.classList.toggle('hidden', !(isLocalEnvironment() && state.config.allowLocalhostTestSignIn !== false));
+    setupHint.classList.toggle('hidden', hasLiveProvider || !isAdminMode());
+    testBar.classList.toggle('hidden', !(isLocalEnvironment() && isAdminMode() && state.config.allowLocalhostTestSignIn !== false));
 
     if (isVerified) {
       headerPill.className = 'auth-status-pill verified';
@@ -1014,7 +1033,7 @@
 
     const modeSpec = el('summaryTemplateModeSpec');
     modeSpec.textContent = meta.modeLabel;
-    modeSpec.className = 'verified-spec-text mono';
+    modeSpec.className = 'verified-spec-text';
 
     const accSpec = el('summaryAccountSpec');
     const step1Pill = el('step1SummaryPill');
@@ -1413,79 +1432,40 @@
   function showConfirmationReceipt(order) {
     const conf = el('confirmationSection');
     const layout = el('orderFormLayout');
-    const isIntl = isHiveIntlCountry(order.countryCode);
-
     const deliveryText = `${order.houseNumber} ${order.street}${order.street2 ? ', ' + order.street2 : ''}, ${order.city}, ${order.postalCode} (${order.countryCode})`;
-    const tabTargetName = isIntl ? 'International Ordering (IT-ES)' : 'Prolog Ordering (UK-ROI)';
-    const prologTo = state.config.prologTo || 'dojoam@prolog.co.uk';
-    const prologCc = state.config.prologCc || 'michelle.saxton@prolog.co.uk, integrations@dojo.tech, logistics@dojo.tech';
-    const safeFileRef = order.orderRef.replace(/[^a-zA-Z0-9_-]/g, '_');
-
-    let automationBoxHtml = '';
-    if (isIntl && order.automation && order.automation.hiveUploaded) {
-      automationBoxHtml = `
-        <div class="automation-dispatch-card hive">
-          <h3>✅ Dispatched Automatically to Hive</h3>
-          <p>
-            Order <code>${escapeHtml(order.orderRef)}</code> was pushed directly into Hive (ID: <code>#${escapeHtml(order.automation.hiveOrderId)}</code>) and logged with Dojo Logistics.
-          </p>
-        </div>
-      `;
-    } else if (isIntl) {
-      const sentNote = (order.automation && order.automation.emailSent)
-        ? `The Hive B2C CSV and direct import instructions have been automatically emailed to <code>${escapeHtml(order.automation.to || 'logistics@dojo.tech')}</code>.`
-        : `Your international order has been formatted in the Hive B2C template for Dojo Logistics.`;
-      automationBoxHtml = `
-        <div class="automation-dispatch-card hive">
-          <h3>🌍 International Demo Order Sent to Logistics</h3>
-          <p>${sentNote}</p>
-        </div>
-      `;
-    } else if (order.automation && order.automation.emailSent) {
-      automationBoxHtml = `
-        <div class="automation-dispatch-card">
-          <h3>✉ Automated UK/IE Prolog Email &amp; CSV Attachment Sent</h3>
-          <p>
-            Attached <code>${escapeHtml(order.automation.fileName || (safeFileRef + '_Prolog_Demo_Order_B2C.csv'))}</code> and dispatched automatically:<br/>
-            <strong>To:</strong> <code>${escapeHtml(order.automation.to || prologTo)}</code><br/>
-            <strong>CC:</strong> <code>${escapeHtml(order.automation.cc || prologCc)}</code>
-          </p>
-        </div>
-      `;
-    } else {
-      automationBoxHtml = `
-        <div class="automation-dispatch-card">
-          <h3>✓ UK/IE Demo Order Logged</h3>
-          <p>
-            Formatted for Prolog fulfilment. Once your Google Sheet Apps Script Web App URL is connected in <strong>Connect &amp; Auth</strong>, UK/IE orders automatically email the CSV attachment to <code>${escapeHtml(prologTo)}</code>.
-          </p>
-        </div>
-      `;
-    }
+    const trackingEmail = order.preferredEmail || order.verifiedEmail || '';
 
     conf.innerHTML = `
       <div class="receipt-banner">
         <div class="receipt-check">✓</div>
         <div>
-          <span class="eyebrow-pill dark">${isIntl ? `HIVE B2C ORDER (${escapeHtml(order.countryCode)})` : `PROLOG B2C ORDER (${escapeHtml(order.countryCode)})`}</span>
-          <h2 style="margin:4px 0 2px">Order Confirmed — <span class="mono">${escapeHtml(order.orderRef)}</span></h2>
-          <p class="step-desc">
-            ${order.syncedToSheet
-              ? `Synced live to <strong>Dojo Demo Terminal Orders</strong> (<code>${tabTargetName}</code>).`
-              : `Recorded locally in Order Log.`}
-          </p>
+          <span class="eyebrow-pill dark">ORDER CONFIRMED</span>
+          <h2 style="margin:4px 0 2px">Your Order Has Been Placed</h2>
+          <p class="step-desc">Order reference: <strong class="mono">${escapeHtml(order.orderRef)}</strong></p>
         </div>
       </div>
 
-      ${automationBoxHtml}
+      <div class="despatch-notice-box">
+        <p>
+          Your order has been placed. A tracking link will be sent to <strong>${escapeHtml(trackingEmail)}</strong> when the order is despatched.
+        </p>
+        <p class="despatch-sla-line">
+          For <strong>UK/IE</strong> orders this will be within <strong>2 working days</strong>; for <strong>IT/ES</strong> orders this can be up to <strong>3 working days</strong>.
+        </p>
+      </div>
 
+      <div class="receipt-summary-heading">Order Summary</div>
       <div class="receipt-grid">
         <div class="receipt-item">
-          <span>Model Requested</span>
+          <span>Order Reference</span>
+          <strong class="mono">${escapeHtml(order.orderRef)}</strong>
+        </div>
+        <div class="receipt-item">
+          <span>Terminal Model</span>
           <strong>${escapeHtml(order.model)} (${escapeHtml(order.hardware)})</strong>
         </div>
         <div class="receipt-item">
-          <span>${isIntl ? 'Hive SKU ID - 1' : 'SKU ID - 1'}</span>
+          <span>Product SKU</span>
           <strong class="mono">${escapeHtml(order.sku)}</strong>
         </div>
         <div class="receipt-item">
@@ -1493,22 +1473,18 @@
           <strong>${escapeHtml(order.quantity)} × ${escapeHtml(order.currency)}</strong>
         </div>
         <div class="receipt-item">
-          <span>Verified Account</span>
-          <strong class="mono">${escapeHtml(order.verifiedEmail)}</strong>
-        </div>
-        <div class="receipt-item">
-          <span>Structured Delivery (${escapeHtml(order.countryCode)})</span>
+          <span>Delivery Address</span>
           <strong>${escapeHtml(deliveryText)}</strong>
         </div>
         <div class="receipt-item">
-          <span>Recipient Contact</span>
-          <strong>${escapeHtml(order.firstName)} ${escapeHtml(order.lastName)} · ${escapeHtml(order.mobileNumber)}</strong>
+          <span>Recipient &amp; Contact</span>
+          <strong>${escapeHtml(order.firstName)} ${escapeHtml(order.lastName)} · ${escapeHtml(trackingEmail)} · ${escapeHtml(order.mobileNumber)}</strong>
         </div>
       </div>
 
       <div class="receipt-actions">
         <button type="button" class="btn-primary-action" id="newOrderAfterConfirmBtn">+ Place Another Demo Order</button>
-        <button type="button" class="btn-secondary-sm" id="copyReceiptSummaryBtn">📋 Copy Summary &amp; SKU</button>
+        <button type="button" class="btn-secondary-sm" id="copyReceiptSummaryBtn">📋 Copy Order Summary</button>
       </div>
     `;
 
@@ -1530,18 +1506,16 @@
 
     el('copyReceiptSummaryBtn').addEventListener('click', async () => {
       const summary = [
-        `Order ID: ${order.orderRef}`,
-        `Verified Account: ${order.verifiedEmail}`,
+        `Order Reference: ${order.orderRef}`,
         `Model: ${order.model} (${order.hardware})`,
         `Product SKU: ${order.sku}`,
         `Quantity: ${order.quantity}`,
         `Currency: ${order.currency}`,
-        `Country: ${order.countryCode}`,
-        `Delivery: ${deliveryText}`,
-        `Recipient: ${order.firstName} ${order.lastName} | ${order.preferredEmail} | ${order.mobileNumber}`
+        `Delivery Address: ${deliveryText}`,
+        `Recipient: ${order.firstName} ${order.lastName} | ${trackingEmail} | ${order.mobileNumber}`
       ].join('\n');
       await navigator.clipboard.writeText(summary);
-      showToast('Order summary & SKU copied to clipboard!');
+      showToast('Order summary copied to clipboard!');
     });
   }
 
@@ -1799,7 +1773,7 @@
     });
 
     const combined = {
-      sourceLabel: 'Local Portal Log',
+      sourceLabel: 'Live Portal Data',
       totalOrders: 0,
       totalUnits: 0,
       prologOrders: 0,
@@ -1811,7 +1785,7 @@
 
     // Start from Google Sheet stats if available, then add any unsynced local orders
     if (state.sheetStats && state.sheetStats.ok) {
-      combined.sourceLabel = 'Live Google Sheet';
+      combined.sourceLabel = isAdminMode() ? 'Live Google Sheet' : 'Live Portal Data';
       combined.totalOrders = Number(state.sheetStats.totalOrders) || 0;
       combined.totalUnits = Number(state.sheetStats.totalUnits) || 0;
       combined.prologOrders = Number(state.sheetStats.prologOrders) || 0;

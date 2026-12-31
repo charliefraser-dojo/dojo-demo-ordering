@@ -22,7 +22,7 @@
         </a>
       </div>
 
-      <nav class="main-nav" aria-label="Portal sections">
+      <nav class="main-nav hidden" id="adminMainNav" aria-label="Portal sections">
         <button type="button" class="nav-tab active" data-view="order" id="tabOrderBtn">
           <span>Order Demo</span>
         </button>
@@ -37,14 +37,14 @@
           href="https://docs.google.com/spreadsheets/d/1wRVjDAn3ZZSZzAEQX6TMC3m_Z07OIW0fVVUsz8xFWjo/edit"
           target="_blank"
           rel="noopener noreferrer"
-          class="btn-ghost-light"
+          class="btn-ghost-light hidden"
           id="openSheetLink"
           title="Open Dojo Demo Terminal Orders Google Sheet"
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
           <span>Google Sheet</span>
         </a>
-        <button type="button" class="btn-ghost-light" id="openSetupModalBtn">
+        <button type="button" class="btn-ghost-light hidden" id="openSetupModalBtn">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           <span>Connect &amp; Auth</span>
         </button>
@@ -62,7 +62,7 @@
       <div class="hero-copy">
         <div class="eyebrow-pill">INTERNAL COLLEAGUE &amp; PC PORTAL</div>
         <h1>Order a Dojo Demo Card Machine</h1>
-        <p>Select your terminal hardware, confirm currency &amp; structured B2C delivery details, and export straight to <strong>Prolog Demo Ordering (UK &amp; ROI)</strong> or <strong>Hive International Ordering (Italy &amp; Spain)</strong>. Restricted to verified <code>@dojo.tech</code> and <code>@paymentsense.com</code> Google accounts.</p>
+        <p>Select your terminal model, choose your quantity and currency, and enter your delivery details for dispatch across the <strong>UK, Ireland, Italy, and Spain</strong>. Restricted to verified <code>@dojo.tech</code> and <code>@paymentsense.com</code> Google accounts.</p>
       </div>
       <div class="domain-trust-box">
         <div class="trust-title">
@@ -73,7 +73,7 @@
           <span class="domain-chip">@dojo.tech</span>
           <span class="domain-chip">@paymentsense.com</span>
         </div>
-        <div class="sync-indicator" id="syncModeIndicator">Checking Google Sheet link…</div>
+        <div class="sync-indicator hidden" id="syncModeIndicator">Checking Google Sheet link…</div>
       </div>
     </div>
   </section>
@@ -187,7 +187,7 @@
                 <span class="step-num">2</span>
                 <div class="step-title-wrap">
                   <h2>Which Model is Needed? <span class="req">*</span></h2>
-                  <p class="step-desc">Select one of the 6 Dojo demo terminals below. Official Hive / Prolog SKU is assigned automatically.</p>
+                  <p class="step-desc">Select one of the 6 Dojo demo terminals below.</p>
                 </div>
                 <div class="step-header-right">
                   <span class="step-summary-pill" id="step2SummaryPill">Dojo Go</span>
@@ -296,7 +296,7 @@
                 <span class="step-num">4</span>
                 <div class="step-title-wrap">
                   <h2>Delivery Address &amp; Recipient Contact</h2>
-                  <p class="step-desc">Structured B2C fields map 1-to-1 to <strong>Prolog Demo Ordering</strong> (<code>GB</code> / <code>IE</code>) and <strong>Hive International Ordering</strong> (<code>IT</code> / <code>ES</code>).</p>
+                  <p class="step-desc">Choose a Dojo office preset or enter a custom delivery address and recipient contact details.</p>
                 </div>
                 <div class="step-header-right">
                   <span class="step-summary-pill" id="step4SummaryPill">GB · Custom</span>
@@ -312,10 +312,10 @@
                     <div class="field-group">
                       <label for="countryCodeSelect">Destination Country <span class="req">*</span></label>
                       <select id="countryCodeSelect" name="countryCode" required>
-                        <option value="GB">🇬🇧 United Kingdom (GB — Prolog B2C Template)</option>
-                        <option value="IE">🇮🇪 Ireland / ROI (IE — Prolog B2C Template)</option>
-                        <option value="IT">🇮🇹 Italy (IT — Hive B2C Template)</option>
-                        <option value="ES">🇪🇸 Spain (ES — Hive B2C Template)</option>
+                        <option value="GB">🇬🇧 United Kingdom (GB)</option>
+                        <option value="IE">🇮🇪 Ireland / ROI (IE)</option>
+                        <option value="IT">🇮🇹 Italy (IT)</option>
+                        <option value="ES">🇪🇸 Spain (ES)</option>
                       </select>
                     </div>
 
@@ -338,8 +338,8 @@
                   <!-- Unified Structured B2C Template Address Block (Prolog UK/ROI & Hive IT/ES) -->
                   <div class="intl-hive-box" id="b2cAddressBlock">
                     <div class="intl-hive-header">
-                      <span class="intl-badge" id="templateBadgeLabel">PROLOG B2C TEMPLATE · UNITED KINGDOM (GB)</span>
-                      <span id="templateSubText">Structured fields export directly into the <strong>Prolog Demo Ordering</strong> CSV / Sheet tab (<code>SKU ID - 1</code>).</span>
+                      <span class="intl-badge" id="templateBadgeLabel">DELIVERY ADDRESS · UNITED KINGDOM (GB)</span>
+                      <span id="templateSubText">Estimated despatch: <strong>within 2 working days</strong>. Enter street name and house/unit number separately.</span>
                     </div>
 
                     <div class="street-house-grid">
@@ -409,7 +409,7 @@
                     <div class="field-group">
                       <label for="mobileNumberInput">Phone / Preferred mobile number <span class="req">*</span></label>
                       <input type="tel" id="mobileNumberInput" name="mobileNumber" placeholder="+44 7700 900000 / +39 348..." required />
-                      <span class="field-hint">Used for courier tracking SMS &amp; Hive order notifications.</span>
+                      <span class="field-hint">Used for courier delivery updates and tracking notifications.</span>
                     </div>
                   </div>
 
@@ -445,7 +445,7 @@
 
           <dl class="summary-specs">
             <div class="spec-row">
-              <dt>Hive / Warehouse SKU</dt>
+              <dt>Product SKU</dt>
               <dd class="mono" id="summarySkuSpec">DOJO-A920-L920BM</dd>
             </div>
             <div class="spec-row">
@@ -461,8 +461,8 @@
               <dd id="summaryDeliverySpec">GB · Custom Address</dd>
             </div>
             <div class="spec-row">
-              <dt>Template Mode</dt>
-              <dd id="summaryTemplateModeSpec" class="verified-spec-text mono">Prolog B2C (GB)</dd>
+              <dt>Est. Despatch</dt>
+              <dd id="summaryTemplateModeSpec" class="verified-spec-text">Within 2 working days</dd>
             </div>
             <div class="spec-row">
               <dt>Verified Account</dt>
@@ -476,7 +476,7 @@
           </button>
 
           <div class="summary-footnote">
-            UK &amp; ROI orders populate <strong>Prolog Ordering (UK-ROI)</strong>; IT &amp; ES orders populate <strong>International Ordering (IT-ES)</strong>.
+            A tracking link will be sent to your email once despatched — within <strong>2 working days</strong> for UK/IE orders and up to <strong>3 working days</strong> for IT/ES orders.
           </div>
         </div>
       </aside>
