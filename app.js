@@ -245,6 +245,7 @@
     orders: [],
     sheetStats: null,
     trackerMetric: 'units',
+    trackerOrdersLimit: '10',
     serverAvailable: false
   };
 
@@ -265,7 +266,7 @@
 
   function syncAdminControlsVisibility() {
     const showAdmin = isAdminMode();
-    ['adminMainNav', 'openSheetLink', 'openSetupModalBtn', 'syncModeIndicator'].forEach((id) => {
+    ['tabHistoryBtn', 'openSheetLink', 'openSetupModalBtn', 'syncModeIndicator'].forEach((id) => {
       const node = el(id);
       if (node) node.classList.toggle('hidden', !showAdmin);
     });
@@ -473,6 +474,9 @@
         if (resData.stats && resData.stats.ok) {
           state.sheetStats = resData.stats;
           localStorage.setItem('dojo_demo_portal_sheet_stats', JSON.stringify(resData.stats));
+          if (Number(resData.stats.totalOrders) > 100) {
+            fetchLiveSheetStats();
+          }
         }
 
         let confirmedOrder = pendingRaw ? JSON.parse(pendingRaw) : {
@@ -1484,6 +1488,7 @@
 
       <div class="receipt-actions">
         <button type="button" class="btn-primary-action" id="newOrderAfterConfirmBtn">+ Place Another Demo Order</button>
+        <button type="button" class="btn-secondary-sm" id="viewTrackerAfterConfirmBtn">View Order Tracker</button>
         <button type="button" class="btn-secondary-sm" id="copyReceiptSummaryBtn">📋 Copy Order Summary</button>
       </div>
     `;
@@ -1502,6 +1507,11 @@
       }
       document.querySelectorAll('.quick-chip').forEach((c) => c.classList.remove('active'));
       updateLiveSummary();
+    });
+
+    el('viewTrackerAfterConfirmBtn').addEventListener('click', () => {
+      switchView('tracker');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
     el('copyReceiptSummaryBtn').addEventListener('click', async () => {
@@ -1861,9 +1871,147 @@
     return combined;
   }
 
+  function parseGbTimestampMs(tsStr) {
+    const s = String(tsStr || '').trim();
+    // Matches dd/MM/yyyy HH:mm:ss or dd/MM/yyyy HH:mm
+    const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+    if (m) {
+      return new Date(
+        Number(m[3]),
+        Number(m[2]) - 1,
+        Number(m[1]),
+        Number(m[4] || 0),
+        Number(m[5] || 0),
+        Number(m[6] || 0)
+      ).getTime();
+    }
+    const parsed = Date.parse(s);
+    return Number.isNaN(parsed) ? 0 : parsed;
+  }
+
+  function getCombinedTrackerOrdersList() {
+    const merged = [];
+    const hasSheetOrdersArray = Boolean(state.sheetStats && Array.isArray(state.sheetStats.orders));
+    const sheetItems = [];
+
+    const normalizeItem = (raw, idxWeight) => {
+      const orderRef = String(raw.orderRef || '').trim();
+      const timestamp = String(raw.timestamp || '').trim();
+      const verifiedEmail = String(raw.verifiedEmail || '').trim().toLowerCase();
+      const model = String(raw.model || 'Dojo Go').trim();
+      const prodMatch = PRODUCTS.find((p) => p.name === model);
+      const sku = String(raw.sku || (prodMatch ? prodMatch.sku : '')).trim();
+      const quantity = Math.max(1, parseInt(raw.quantity, 10) || 1);
+
+      return {
+        orderRef,
+        timestamp: timestamp || '—',
+        sortMs: parseGbTimestampMs(timestamp),
+        idxWeight,
+        model,
+        sku,
+        quantity,
+        verifiedEmail: verifiedEmail || '—'
+      };
+    };
+
+    if (hasSheetOrdersArray) {
+      state.sheetStats.orders.forEach((raw, i) => {
+        if (!raw) return;
+        const item = normalizeItem(raw, 50000 - i);
+        sheetItems.push(item);
+        merged.push(item);
+      });
+    }
+
+    // Add local browser orders that aren't already represented in sheetItems
+    state.orders.forEach((raw, i) => {
+      if (!raw) return;
+      const localItem = normalizeItem(raw, 100000 - i);
+      if (hasSheetOrdersArray && raw.syncedToSheet) {
+        const alreadyInSheet = sheetItems.some((s) =>
+          s.orderRef === localItem.orderRef &&
+          s.verifiedEmail === localItem.verifiedEmail &&
+          s.model === localItem.model &&
+          (s.sortMs === 0 || localItem.sortMs === 0 || Math.abs(s.sortMs - localItem.sortMs) < 10 * 60 * 1000)
+        );
+        if (alreadyInSheet) return;
+      }
+      merged.push(localItem);
+    });
+
+    merged.sort((a, b) => {
+      if (b.sortMs !== a.sortMs) return b.sortMs - a.sortMs;
+      return b.idxWeight - a.idxWeight;
+    });
+
+    return merged;
+  }
+
+  function renderTrackerOrdersTable() {
+    const tbody = el('trackerOrdersTableBody');
+    const showingLabel = el('trackerOrdersShowingLabel');
+    if (!tbody) return;
+
+    const allOrders = getCombinedTrackerOrdersList();
+    const searchVal = (el('trackerOrdersSearchInput') ? el('trackerOrdersSearchInput').value : '').trim().toLowerCase();
+
+    const filtered = allOrders.filter((o) => {
+      if (!searchVal) return true;
+      return [o.timestamp, o.model, o.sku, o.verifiedEmail, o.orderRef]
+        .some((v) => String(v || '').toLowerCase().includes(searchVal));
+    });
+
+    const limitRaw = el('trackerOrdersLimitSelect') ? el('trackerOrdersLimitSelect').value : state.trackerOrdersLimit;
+    state.trackerOrdersLimit = limitRaw;
+    const limitNum = limitRaw === 'all' ? filtered.length : (parseInt(limitRaw, 10) || 10);
+    const visible = filtered.slice(0, limitNum);
+
+    if (showingLabel) {
+      if (!filtered.length) {
+        showingLabel.textContent = searchVal
+          ? 'No matching orders found'
+          : 'No orders recorded yet';
+      } else if (limitRaw === 'all' || filtered.length <= visible.length) {
+        showingLabel.textContent = `Showing all ${filtered.length} order${filtered.length === 1 ? '' : 's'}`;
+      } else {
+        showingLabel.textContent = `Showing latest ${visible.length} of ${filtered.length} orders`;
+      }
+    }
+
+    if (!visible.length) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:28px;color:#526863">${
+        searchVal ? 'No orders match your search filter.' : 'No demo orders placed yet.'
+      }</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = visible.map((o) => `
+      <tr>
+        <td class="mono" style="white-space:nowrap">${escapeHtml(o.timestamp)}</td>
+        <td>
+          <div class="tracker-product-cell">
+            <strong>${escapeHtml(o.model)}</strong>
+            ${o.sku ? `<span class="sku-badge">${escapeHtml(o.sku)}</span>` : ''}
+          </div>
+        </td>
+        <td><strong>${escapeHtml(o.quantity)}</strong></td>
+        <td class="mono">${escapeHtml(o.verifiedEmail)}</td>
+      </tr>
+    `).join('');
+  }
+
   function renderTrackerDashboard() {
     if (!el('mainTrackerSection')) return;
     const stats = computeCombinedTrackerStats();
+    const combinedOrdersList = getCombinedTrackerOrdersList();
+    const navBadgeCount = Math.max(stats.totalOrders, combinedOrdersList.length);
+    if (el('trackerNavCountBadge')) {
+      el('trackerNavCountBadge').textContent = String(navBadgeCount);
+    }
+
+    renderTrackerOrdersTable();
+
     const byUnits = state.trackerMetric === 'units';
 
     el('trackerSourceBadge').textContent = stats.sourceLabel;
@@ -1986,15 +2134,26 @@
 
   function switchView(viewName) {
     const isOrder = viewName === 'order';
+    const isTracker = viewName === 'tracker';
+    const isHistory = viewName === 'history';
+
     el('orderView').classList.toggle('hidden', !isOrder);
-    el('historyView').classList.toggle('hidden', isOrder);
+    if (el('trackerView')) el('trackerView').classList.toggle('hidden', !isTracker);
+    el('historyView').classList.toggle('hidden', !isHistory);
+
     el('tabOrderBtn').classList.toggle('active', isOrder);
-    el('tabHistoryBtn').classList.toggle('active', !isOrder);
-    if (!isOrder) renderOrdersTable();
+    if (el('tabTrackerBtn')) el('tabTrackerBtn').classList.toggle('active', isTracker);
+    el('tabHistoryBtn').classList.toggle('active', isHistory);
+
+    if (isTracker) renderTrackerDashboard();
+    if (isHistory) renderOrdersTable();
   }
 
   function wireEvents() {
     el('tabOrderBtn').addEventListener('click', () => switchView('order'));
+    if (el('tabTrackerBtn')) {
+      el('tabTrackerBtn').addEventListener('click', () => switchView('tracker'));
+    }
     el('tabHistoryBtn').addEventListener('click', () => switchView('history'));
     el('brandHomeLink').addEventListener('click', (e) => {
       e.preventDefault();
@@ -2108,6 +2267,16 @@
         el('metricUnitsBtn').classList.remove('active');
         renderTrackerDashboard();
       });
+    }
+
+    if (el('trackerOrdersLimitSelect')) {
+      el('trackerOrdersLimitSelect').addEventListener('change', () => {
+        state.trackerOrdersLimit = el('trackerOrdersLimitSelect').value;
+        renderTrackerOrdersTable();
+      });
+    }
+    if (el('trackerOrdersSearchInput')) {
+      el('trackerOrdersSearchInput').addEventListener('input', renderTrackerOrdersTable);
     }
 
     el('openSetupModalBtn').addEventListener('click', openSetupModal);

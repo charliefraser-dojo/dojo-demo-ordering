@@ -1766,8 +1766,74 @@ textarea:focus {
 
 /* Main Page Past Orders & Partner Tracker */
 .tracker-dashboard-card {
-  margin-top: 10px;
+  margin-top: 0;
   border-top: 4px solid var(--dojo-forest);
+}
+
+.tracker-orders-card {
+  margin-top: 22px;
+}
+
+.tracker-orders-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.tracker-orders-header h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.tracker-orders-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tracker-search-input {
+  width: 230px !important;
+  padding: 8px 13px !important;
+  font-size: 13px !important;
+}
+
+.tracker-limit-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--dojo-text-muted);
+}
+
+.tracker-limit-select {
+  width: auto !important;
+  min-width: 158px;
+  padding: 8px 32px 8px 13px !important;
+  font-size: 13px !important;
+  font-weight: 700;
+  border-radius: 999px !important;
+  border: 1.5px solid var(--dojo-border-strong) !important;
+  background-color: #FFFFFF;
+  color: var(--dojo-text);
+  cursor: pointer;
+}
+
+.tracker-orders-table td {
+  vertical-align: middle;
+}
+
+.tracker-product-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .tracker-top-bar {

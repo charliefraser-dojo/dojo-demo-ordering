@@ -22,12 +22,16 @@
         </a>
       </div>
 
-      <nav class="main-nav hidden" id="adminMainNav" aria-label="Portal sections">
+      <nav class="main-nav" id="portalMainNav" aria-label="Portal sections">
         <button type="button" class="nav-tab active" data-view="order" id="tabOrderBtn">
           <span>Order Demo</span>
         </button>
-        <button type="button" class="nav-tab" data-view="history" id="tabHistoryBtn">
-          <span>Order Log</span>
+        <button type="button" class="nav-tab" data-view="tracker" id="tabTrackerBtn">
+          <span>Order Tracker</span>
+          <span class="nav-count" id="trackerNavCountBadge">0</span>
+        </button>
+        <button type="button" class="nav-tab hidden" data-view="history" id="tabHistoryBtn">
+          <span>CSV Export Log</span>
           <span class="nav-count" id="orderCountBadge">0</span>
         </button>
       </nav>
@@ -481,13 +485,16 @@
         </div>
       </aside>
     </div>
+  </main>
 
-    <!-- MAIN PAGE PAST ORDERS & PARTNER VOLUME TRACKER -->
-    <section class="panel-card tracker-dashboard-card" id="mainTrackerSection" aria-label="Past orders and partner volume tracker">
+  <!-- ORDER TRACKER TAB VIEW -->
+  <section class="portal-container hidden" id="trackerView" aria-label="Order Tracker">
+    <!-- Partner & Model Volume Charts -->
+    <div class="panel-card tracker-dashboard-card" id="mainTrackerSection">
       <div class="tracker-top-bar">
         <div>
           <div class="tracker-title-row">
-            <h2>Past Demo Orders &amp; Partner Volume Tracker</h2>
+            <h2>Order &amp; Partner Volume Tracker</h2>
             <span class="tracker-source-pill" id="trackerSourceBadge">Live Portal Data</span>
           </div>
           <p class="step-desc">Orders placed by fulfilment partner (<strong>Prolog</strong> UK/ROI vs <strong>Hive</strong> IT/ES), terminal model breakdown, and unit volume.</p>
@@ -552,8 +559,52 @@
           </div>
         </div>
       </div>
-    </section>
-  </main>
+    </div>
+
+    <!-- All Orders Placed Table (Defaults to Last 10 with Dropdown to Show More) -->
+    <div class="panel-card tracker-orders-card" id="trackerOrdersListCard">
+      <div class="tracker-orders-header">
+        <div>
+          <h2>Orders Placed</h2>
+          <p class="step-desc" id="trackerOrdersShowingLabel">Showing last 10 orders</p>
+        </div>
+
+        <div class="tracker-orders-controls">
+          <input
+            type="search"
+            id="trackerOrdersSearchInput"
+            class="search-input tracker-search-input"
+            placeholder="Search product or email…"
+            aria-label="Search orders by product or email"
+          />
+          <div class="tracker-limit-group">
+            <label for="trackerOrdersLimitSelect">Display:</label>
+            <select id="trackerOrdersLimitSelect" class="tracker-limit-select">
+              <option value="10" selected>Last 10 orders</option>
+              <option value="25">Last 25 orders</option>
+              <option value="50">Last 50 orders</option>
+              <option value="100">Last 100 orders</option>
+              <option value="all">All orders</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="orders-table tracker-orders-table">
+          <thead>
+            <tr>
+              <th>Date &amp; Time</th>
+              <th>Product Ordered</th>
+              <th>Qty</th>
+              <th>Email Address</th>
+            </tr>
+          </thead>
+          <tbody id="trackerOrdersTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 
   <!-- ORDER LOG / QUEUE VIEW -->
   <section class="portal-container hidden" id="historyView">
