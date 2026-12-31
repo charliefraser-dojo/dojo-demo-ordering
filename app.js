@@ -57,7 +57,7 @@
       name: 'Dojo Duo',
       hardware: 'Dojo Duo',
       sku: 'DOJO-DUO-MP5',
-      tagline: 'Dual-facing merchant & customer payment setup for fast counter service.',
+      tagline: 'A wireless reader, capable of running EPOS software and providing a physical receipt.',
       svg: `<svg width="92" height="92" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
         <rect x="14" y="22" width="36" height="54" rx="8" fill="#182E2A" stroke="#648780" stroke-width="1.8"/>
         <rect x="18" y="27" width="28" height="38" rx="4" fill="#0A1916"/>
