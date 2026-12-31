@@ -833,6 +833,18 @@ code, .mono {
   line-height: 1.4;
 }
 
+.model-region-note {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #92400E;
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  border-radius: 8px;
+  padding: 5px 8px;
+  margin: -2px 0 10px;
+  line-height: 1.35;
+}
+
 .sku-badge {
   display: inline-block;
   align-self: flex-start;

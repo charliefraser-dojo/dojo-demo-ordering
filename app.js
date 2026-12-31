@@ -58,6 +58,7 @@
       hardware: 'Dojo Duo',
       sku: 'DOJO-DUO-MP5',
       tagline: 'A wireless reader, capable of running EPOS software and providing a physical receipt.',
+      regionNote: '🇪🇸 Note: Spanish orders only (ES · € EUR)',
       svg: `<svg width="92" height="92" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
         <rect x="14" y="22" width="36" height="54" rx="8" fill="#182E2A" stroke="#648780" stroke-width="1.8"/>
         <rect x="18" y="27" width="28" height="38" rx="4" fill="#0A1916"/>
@@ -583,6 +584,7 @@
             <h3 class="model-name">${escapeHtml(prod.name)}</h3>
             <div class="model-hw-sub">${escapeHtml(prod.hardware)}</div>
             <p class="model-tagline">${escapeHtml(prod.tagline)}</p>
+            ${prod.regionNote ? `<div class="model-region-note">${escapeHtml(prod.regionNote)}</div>` : ''}
           </div>
           <span class="sku-badge">${escapeHtml(prod.sku)}</span>
         </button>
@@ -594,6 +596,13 @@
         const chosen = PRODUCTS.find((p) => p.id === card.dataset.productId);
         if (!chosen) return;
         state.selectedProduct = chosen;
+        if (chosen.id === 'dojo-duo') {
+          setCurrencyProgrammatically('€ (EU - Euro)');
+          if (el('countryCodeSelect').value !== 'ES') {
+            el('countryCodeSelect').value = 'ES';
+            handleCountryChange();
+          }
+        }
         renderModelsGrid();
         updateLiveSummary();
       });
@@ -1127,6 +1136,19 @@
     const lastName = el('lastNameInput').value.trim();
     const preferredEmail = el('preferredEmailInput').value.trim();
     const mobileNumber = el('mobileNumberInput').value.trim();
+
+    if (state.selectedProduct.id === 'dojo-duo') {
+      if (!state.currency.includes('€')) {
+        setStepCollapsed(3, false);
+        setStepCollapsed(4, false);
+        return showFormValidationError('Dojo Duo is only available on EU (€ Euro) orders for Spain (ES).');
+      }
+      if (countryCode !== 'ES') {
+        setStepCollapsed(4, false);
+        el('countryCodeSelect').focus();
+        return showFormValidationError('Dojo Duo is available for Spanish (ES) orders only.');
+      }
+    }
 
     if (!qty || qty < 1 || qty > 100) {
       setStepCollapsed(3, false);
